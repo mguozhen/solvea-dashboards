@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Review Lead Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #1a1d27; --border: #2a2d3e;
+    --accent: #f59e0b; --accent2: #e1306c; --green: #22c55e;
+    --blue: #3b82f6; --text: #e2e8f0; --muted: #64748b; --hover: #22253a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; }
+
+  .header { padding: 32px 40px 20px; border-bottom: 1px solid var(--border); }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  .process-section { padding: 24px 40px 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .process-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .process-step { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; }
+  .step-num { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1; min-width: 28px; }
+  .step-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .step-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .stats { display: flex; gap: 16px; padding: 24px 40px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 24px; min-width: 140px; }
+  .stat-card .val { font-size: 32px; font-weight: 700; line-height: 1; }
+  .stat-card .lbl { color: var(--muted); font-size: 12px; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-card.amber .val { color: var(--accent); }
+  .stat-card.blue .val { color: var(--blue); }
+  .stat-card.green .val { color: var(--green); }
+
+  .section { padding: 0 40px 40px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-top: 8px; }
+  .tab { padding: 10px 20px; cursor: pointer; border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); border: 1px solid transparent; border-bottom: none; }
+  .tab.active { background: var(--card); color: var(--text); border-color: var(--border); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .badge { background: var(--accent); color: #000; border-radius: 20px; font-size: 11px; padding: 2px 10px; font-weight: 600; }
+  .badge.blue { background: var(--blue); color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  th { text-align: left; padding: 12px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--hover); }
+
+  .num { color: var(--muted); font-size: 12px; width: 32px; }
+  .reddit-user { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .reddit-user:hover { text-decoration: underline; }
+  .sub-tag { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .dm-btn { display: inline-block; background: #ff4500; color: #fff; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; text-decoration: none; }
+  .dm-btn:hover { background: #e03d00; }
+  .contact-link { display: block; font-size: 11px; margin-top: 4px; text-decoration: none; color: var(--blue); word-break: break-all; }
+  .contact-link.ig { color: #e1306c; }
+  .contact-link.li { color: #0a66c2; }
+  .contact-link.url { color: var(--muted); }
+  .contact-link:hover { text-decoration: underline; }
+  .snippet { color: var(--muted); font-size: 12px; max-width: 340px; line-height: 1.5; }
+  .date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Amazon Review Lead Dashboard</h1>
+    <div class="sub">r/FulfillmentByAmazon · r/AmazonSeller — scraped 2026-03-28 19:41</div>
+  </div>
+</div>
+
+<div class="process-section">
+  <div class="process-title">📋 客户获取流程说明</div>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-title">定向搜索 Reddit</div>
+        <div class="step-desc">在 r/FulfillmentByAmazon、r/AmazonSeller 两个亚马逊卖家核心版块，以 "need reviews"、"vine"、"product launch"、"review strategy" 等关键词检索，找到正在讨论评价问题的活跃卖家。</div>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-title">识别购买意图</div>
+        <div class="step-desc">过滤含评价痛点关键词的帖子和评论（review strategy / no reviews / launch team 等），确认该卖家正处于刚上架或评价瓶颈阶段，意图最强的潜在付费客户。</div>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-title">主要触达：Reddit DM</div>
+        <div class="step-desc">亚马逊卖家在 Reddit 通常不公开邮箱。主触达渠道为 Reddit 私信（站内 DM），辅以用户主页中的网站链接、Amazon 商品页、Instagram、LinkedIn 等信号。</div>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-title">场景化外联话术</div>
+        <div class="step-desc">基于他们的原帖痛点个性化 DM，例如："看到你在问 Vine 的问题，我们的 VOC AI 可以帮你分析竞品评价找到评价突破口……" 场景匹配，回复率远高于冷邮。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card green">
+    <div class="val">28</div>
+    <div class="lbl">Total Leads</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="val">2</div>
+    <div class="lbl">With Extra Contact</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="val">26</div>
+    <div class="lbl">Reddit DM Only</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('contact')">有额外联系方式 <span class="badge">2</span></div>
+    <div class="tab" onclick="showTab('all')">全部线索 <span class="badge blue">28</span></div>
+  </div>
+
+  <div id="tab-contact" class="tab-content active">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Reddit User</th><th>联系方式</th><th>评价痛点原文</th><th>Scraped</th>
+      </tr></thead>
+      <tbody>
+    <tr>
+      <td class="num">1</td>
+      <td>
+        <a href="https://reddit.com/u/MurkyTaro6658" target="_blank" class="reddit-user">u/MurkyTaro6658</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rn621s/looking_for_assistance_in_nutraceuticals_category/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Looking for assistance in Nutraceuticals category</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=MurkyTaro6658" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"><a href="https://www.amazon.com/dp/B0G64W41QV?th=1" target="_blank" class="contact-link url">https://www.amazon.com/dp/B0G64W41QV?th=…</a></div>
+      </td>
+      <td class="snippet">Looking for assistance in Nutraceuticals category Hey everyone,
+
+I'm selling organic moringa powder on FBA and hitting a wall with generating sales and reviews.</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">2</td>
+      <td>
+        <a href="https://reddit.com/u/mkmkmk13" target="_blank" class="reddit-user">u/mkmkmk13</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rewhne/how_to_safely_build_a_tiktoktoamazon_tester/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How to safely build a TikTok-to-Amazon "Tester" funnel for a</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=mkmkmk13" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"><a href="https://www.amazon.com/vine/about" target="_blank" class="contact-link url">https://www.amazon.com/vine/about</a></div>
+      </td>
+      <td class="snippet">Im gonna be brutally honest here 
+
+This kind of behavior is what Amazon is trying to avoid, and while you might be trying to avoid breaking rules or walking on </td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <div id="tab-all" class="tab-content">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Reddit User</th><th>联系方式</th><th>评价痛点原文</th><th>Scraped</th>
+      </tr></thead>
+      <tbody>
+    <tr>
+      <td class="num">1</td>
+      <td>
+        <a href="https://reddit.com/u/rampada100basantosba" target="_blank" class="reddit-user">u/rampada100basantosba</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s6ev7i/vine_orders_stopped_at_2830_is_it_normal_when_do/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Vine orders stopped at 28/30, is it normal? When do reviews </a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=rampada100basantosba" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Vine orders stopped at 28/30, is it normal? When do reviews come in? I joined Amazon Vine with 30 units. 28 got ordered on one day, but the last 2 haven’t moved</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">2</td>
+      <td>
+        <a href="https://reddit.com/u/Odd-Peace-7018" target="_blank" class="reddit-user">u/Odd-Peace-7018</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s6ev7i/vine_orders_stopped_at_2830_is_it_normal_when_do/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Vine orders stopped at 28/30, is it normal? When do reviews </a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Odd-Peace-7018" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Usually takes about a week for reviews to start coming in.
+
+The other 2 will probably get claimed at a later date, once Amazon pushes it out to vine users again</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">3</td>
+      <td>
+        <a href="https://reddit.com/u/eliasrmz" target="_blank" class="reddit-user">u/eliasrmz</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s6ev7i/vine_orders_stopped_at_2830_is_it_normal_when_do/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Vine orders stopped at 28/30, is it normal? When do reviews </a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=eliasrmz" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Usualmente de 30 unidades de vine, cuantas realmente se vuelven reseñas?</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">4</td>
+      <td>
+        <a href="https://reddit.com/u/smurg_" target="_blank" class="reddit-user">u/smurg_</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s6ev7i/vine_orders_stopped_at_2830_is_it_normal_when_do/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Vine orders stopped at 28/30, is it normal? When do reviews </a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=smurg_" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Vine reviewers have to review at least 90% of their products to stay in the program so I would imagine somewhere around that mark. My own products garnered clos</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">5</td>
+      <td>
+        <a href="https://reddit.com/u/Otherwise_Doubt4891" target="_blank" class="reddit-user">u/Otherwise_Doubt4891</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s4845w/how_do_you_analyze_competitor_reviews_before/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How do you analyze competitor reviews before launching a pri</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Otherwise_Doubt4891" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">How do you analyze competitor reviews before launching a private label product? When researching a product to launch as a private label on Amazon US, how do you</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">6</td>
+      <td>
+        <a href="https://reddit.com/u/_interweb" target="_blank" class="reddit-user">u/_interweb</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=_interweb" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">How long before vine review products claimed? The enrolment period start date was one week ago. Three days later only 1 unit was claimed, and then nothing since</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">7</td>
+      <td>
+        <a href="https://reddit.com/u/RobTheCob1" target="_blank" class="reddit-user">u/RobTheCob1</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=RobTheCob1" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">It really depends. 
+
+Higher priced items go slower. Anything over $100 is a much smaller pool of Vine reviewers. When I did that it took several months to get t</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">8</td>
+      <td>
+        <a href="https://reddit.com/u/DeepankarKumar" target="_blank" class="reddit-user">u/DeepankarKumar</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=DeepankarKumar" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Totally normal : Vine doesn’t guarantee fast claims.
+
+If only 1 unit was claimed, it usually means low perceived value (images, price vs competitors, or review </td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">9</td>
+      <td>
+        <a href="https://reddit.com/u/Smart-Presence" target="_blank" class="reddit-user">u/Smart-Presence</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Smart-Presence" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Totally normal. Some Vine drops get scooped in hours, others sit for weeks depending on price, category, and how appealing the listing looks to reviewers. I’ve </td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">10</td>
+      <td>
+        <a href="https://reddit.com/u/Gabby_Senpai" target="_blank" class="reddit-user">u/Gabby_Senpai</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Gabby_Senpai" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Yeah, that's pretty normal. Sometimes Vine items get picked up really slowly unless the listing already has traffic.</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">11</td>
+      <td>
+        <a href="https://reddit.com/u/Dude_empire" target="_blank" class="reddit-user">u/Dude_empire</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rwj1kq/how_long_before_vine_review_products_claimed/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How long before vine review products claimed?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Dude_empire" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">have you see sub reddit of vine reviewers? you gotta check that out man  
+Sometimes Vine is slow at the start. One or two get claimed, then nothing for days.</td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">12</td>
+      <td>
+        <a href="https://reddit.com/u/ataq" target="_blank" class="reddit-user">u/ataq</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rvtbox/how_to_achieve_less_than_10_acos/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How to achieve less than 10% ACOS?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=ataq" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">10% acos is possible but its not something you engineer by tweaking bids. at 28% margin and 4 months in you probably dont have the review count or organic rank </td>
+      <td class="date">2026-03-28 19:38</td>
+    </tr>
+
+    <tr>
+      <td class="num">13</td>
+      <td>
+        <a href="https://reddit.com/u/Oswald_Croll" target="_blank" class="reddit-user">u/Oswald_Croll</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rr6toz/how_to_set_up_ugc/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How to set up UGC?</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Oswald_Croll" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">You can do it via amazon influencer program. Software like helium10 has a list of influencers and their Instagram accounts where you can contact them and ask fo</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">14</td>
+      <td>
+        <a href="https://reddit.com/u/Super_External_6008" target="_blank" class="reddit-user">u/Super_External_6008</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rpbrdk/cut_my_losses_or_optimize_ppc_need_toolagency_recs/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Cut my losses or optimize PPC? Need tool/agency recs.</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Super_External_6008" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Cut my losses or optimize PPC? Need tool/agency recs. Hey everyone,
+
+I launched a private label supplement product last year and could use some brutal honesty a</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">15</td>
+      <td>
+        <a href="https://reddit.com/u/PrismByCI" target="_blank" class="reddit-user">u/PrismByCI</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rpbrdk/cut_my_losses_or_optimize_ppc_need_toolagency_recs/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Cut my losses or optimize PPC? Need tool/agency recs.</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=PrismByCI" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">170% ACOS is rough, but I wouldn't call it a death sentence just from that number alone, especially in supplements. The bigger question is what's actually broke</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">16</td>
+      <td>
+        <a href="https://reddit.com/u/Asad-Hashmi" target="_blank" class="reddit-user">u/Asad-Hashmi</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rpbrdk/cut_my_losses_or_optimize_ppc_need_toolagency_recs/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Cut my losses or optimize PPC? Need tool/agency recs.</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Asad-Hashmi" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">In supplements, that number is ugly, but the more useful question is what kind of customer the spend is bringing in and whether there is any sign of repeat beha</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">17</td>
+      <td>
+        <a href="https://reddit.com/u/youonlyliveYOLO" target="_blank" class="reddit-user">u/youonlyliveYOLO</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rpbrdk/cut_my_losses_or_optimize_ppc_need_toolagency_recs/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Cut my losses or optimize PPC? Need tool/agency recs.</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=youonlyliveYOLO" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Its really hard to say, because aside from the COGS and ACOS, there isnt really much else to go on.
+
+Personally, I wouldn't run any ads until you atleast have 3</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">18</td>
+      <td>
+        <a href="https://reddit.com/u/Kristina_W" target="_blank" class="reddit-user">u/Kristina_W</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1ro8vwy/why_do_some_amazon_products_look_profitable_but/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Why do some Amazon products look profitable but are impossib</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Kristina_W" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Exactly. That’s what I started noticing when looking at the sales distribution rather than just reviews.
+
+In some niches the review counts don’t look intimidati</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">19</td>
+      <td>
+        <a href="https://reddit.com/u/koopmaster" target="_blank" class="reddit-user">u/koopmaster</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1ro8vwy/why_do_some_amazon_products_look_profitable_but/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Why do some Amazon products look profitable but are impossib</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=koopmaster" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Yup. 4 of my product launches this year.  Product 1 was supposed to be my main moneyspinner .. it ran well for month 1 and a competitor gave me a star and it di</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">20</td>
+      <td>
+        <a href="https://reddit.com/u/RoutineDrag3886" target="_blank" class="reddit-user">u/RoutineDrag3886</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1ro8vwy/why_do_some_amazon_products_look_profitable_but/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Why do some Amazon products look profitable but are impossib</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=RoutineDrag3886" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Yes, a lot of sellers notice this once they start looking beyond surface metrics. A niche can show good demand and margins, but if the top few listings dominate</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">21</td>
+      <td>
+        <a href="https://reddit.com/u/MurkyTaro6658" target="_blank" class="reddit-user">u/MurkyTaro6658</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rn621s/looking_for_assistance_in_nutraceuticals_category/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Looking for assistance in Nutraceuticals category</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=MurkyTaro6658" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"><a href="https://www.amazon.com/dp/B0G64W41QV?th=1" target="_blank" class="contact-link url">https://www.amazon.com/dp/B0G64W41QV?th=…</a></div>
+      </td>
+      <td class="snippet">Looking for assistance in Nutraceuticals category Hey everyone,
+
+I'm selling organic moringa powder on FBA and hitting a wall with generating sales and reviews.</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">22</td>
+      <td>
+        <a href="https://reddit.com/u/Global_Increase5921" target="_blank" class="reddit-user">u/Global_Increase5921</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rn621s/looking_for_assistance_in_nutraceuticals_category/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Looking for assistance in Nutraceuticals category</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Global_Increase5921" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">**Amazon Vine** is Most reliable to get  50+ reviews without breaking TOS.  
+**Micro-Influencer Traffic** works well for supplement and it has highest ROI.  
+**</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">23</td>
+      <td>
+        <a href="https://reddit.com/u/Yocko_Amsterdama" target="_blank" class="reddit-user">u/Yocko_Amsterdama</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rig7th/fba/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · FBA</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Yocko_Amsterdama" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">FBA Hello everyone! I'm an active-duty member of the USAF and also, I own and run an Amazon store. Currently I'm having some big issues with Amazon. I sen</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">24</td>
+      <td>
+        <a href="https://reddit.com/u/PolarBearSan" target="_blank" class="reddit-user">u/PolarBearSan</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rig7th/fba/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · FBA</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=PolarBearSan" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">As a Vine reviewer, I appreciate your comment about packaging items so they can survive a 5-foot drop. You wouldn’t believe how big of a problem this is. We get</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">25</td>
+      <td>
+        <a href="https://reddit.com/u/mkmkmk13" target="_blank" class="reddit-user">u/mkmkmk13</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rewhne/how_to_safely_build_a_tiktoktoamazon_tester/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How to safely build a TikTok-to-Amazon "Tester" funnel for a</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=mkmkmk13" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"><a href="https://www.amazon.com/vine/about" target="_blank" class="contact-link url">https://www.amazon.com/vine/about</a></div>
+      </td>
+      <td class="snippet">Im gonna be brutally honest here 
+
+This kind of behavior is what Amazon is trying to avoid, and while you might be trying to avoid breaking rules or walking on </td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">26</td>
+      <td>
+        <a href="https://reddit.com/u/sophie_zlngr" target="_blank" class="reddit-user">u/sophie_zlngr</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1rewhne/how_to_safely_build_a_tiktoktoamazon_tester/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · How to safely build a TikTok-to-Amazon "Tester" funnel for a</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=sophie_zlngr" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">honestly, I'd pump the brakes on the SFB + rebate combo. I know it feels like a gray area but Amazon has gotten really aggressive about this stuff. the "cooling</td>
+      <td class="date">2026-03-28 19:39</td>
+    </tr>
+
+    <tr>
+      <td class="num">27</td>
+      <td>
+        <a href="https://reddit.com/u/Important_Athlete896" target="_blank" class="reddit-user">u/Important_Athlete896</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s1wp6y/good_launch_strategy/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Good Launch Strategy</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Important_Athlete896" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">One thing that often gets skipped before launch: locking in your listing images first. Your conversion rate in the first few weeks directly signals to Amazon wh</td>
+      <td class="date">2026-03-28 19:40</td>
+    </tr>
+
+    <tr>
+      <td class="num">28</td>
+      <td>
+        <a href="https://reddit.com/u/Big_Student_2549" target="_blank" class="reddit-user">u/Big_Student_2549</a>
+        <div class="sub-tag"><a href="https://reddit.com/r/FulfillmentByAmazon/comments/1s1wp6y/good_launch_strategy/" target="_blank" style="color:inherit;text-decoration:none;">r/FulfillmentByAmazon · Good Launch Strategy</a></div>
+      </td>
+      <td>
+        <a href="https://reddit.com/message/compose/?to=Big_Student_2549" target="_blank" class="dm-btn">💬 DM on Reddit</a>
+        <div style="margin-top:5px"></div>
+      </td>
+      <td class="snippet">Whats your current strategy? and what are things you are feeling anxious about.
+
+Generally crack down on following things to have a good launch.   
+\-&gt; Price</td>
+      <td class="date">2026-03-28 19:40</td>
+    </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+}
+</script>
+</body>
+</html>
